@@ -1,21 +1,16 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { User, Settings, BarChart3, FileText } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
 import { Header, PageHeader } from "@/components/header";
-import toast from "react-hot-toast";
+import { useAuth, withAuth } from "@/lib/auth";
 
-export default function DashboardPage() {
-  const router = useRouter();
+function DashboardPage() {
+  const { logout, user } = useAuth();
 
   const handleLogout = () => {
-    // Show logout confirmation toast
-    toast.success("Logged out successfully");
-    
-    // Redirect to login page
-    router.push("/login");
+    logout();
   };
 
   return (
@@ -31,7 +26,7 @@ export default function DashboardPage() {
         {/* Content */}
         <div className="p-6">
           <PageHeader 
-            title="Welcome to your Dashboard" 
+            title={`Welcome back, ${user?.name || 'User'}!`}
             description="Manage your account and view your data from here."
           />
 
@@ -141,3 +136,6 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+// Export the component wrapped with authentication
+export default withAuth(DashboardPage);

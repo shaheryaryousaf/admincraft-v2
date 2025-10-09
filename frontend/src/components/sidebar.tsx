@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import toast from "react-hot-toast";
 import {
   Home,
   Users,
@@ -55,6 +56,11 @@ export function Sidebar({ onLogout }: SidebarProps) {
 
   const toggleMobileSidebar = () => {
     setIsMobileOpen(!isMobileOpen);
+  };
+
+  const handleLogout = () => {
+    toast.success("Logged out successfully");
+    onLogout();
   };
 
   return (
@@ -134,7 +140,7 @@ export function Sidebar({ onLogout }: SidebarProps) {
           <div className="p-4 border-t border-sidebar-border">
             <Button
               variant="ghost"
-              onClick={onLogout}
+              onClick={handleLogout}
               className={cn(
                 "w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent",
                 isCollapsed && "justify-center"

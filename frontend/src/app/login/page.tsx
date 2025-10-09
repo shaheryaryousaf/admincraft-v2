@@ -9,42 +9,40 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
+import { useAuth } from "@/lib/auth";
+import { handleApiError } from "@/lib/error-handler";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login, isLoading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    setIsSubmitting(true);
     
     try {
-      // Simulate login process with random success/failure
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Call the login API
+      await login({ email, password });
       
-      // Simulate different outcomes for demo purposes
-      const isSuccess = Math.random() > 0.3; // 70% success rate for demo
+      // Show success message
+      toast.success("Login successful! Welcome back.");
       
-      if (isSuccess) {
-        toast.success("Login successful! Welcome back.");
-        console.log("Login successful:", { email });
-        
-        // Redirect to dashboard after successful login
-        setTimeout(() => {
-          router.push("/dashboard");
-        }, 1000);
-      } else {
-        toast.error("Invalid email or password. Please try again.");
-        console.log("Login failed:", { email });
-      }
+      // Redirect to dashboard after 2 seconds
+      setTimeout(() => {
+        router.push("/dashboard");
+      }, 2000);
+      
     } catch (error) {
-      toast.error("An error occurred. Please try again later.");
+      // Handle different types of errors
+      const errorMessage = handleApiError(error);
+      toast.error(errorMessage);
       console.error("Login error:", error);
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -108,9 +106,9 @@ export default function LoginPage() {
             <Button
               type="submit"
               className="w-full"
-              disabled={isLoading}
+              disabled={isSubmitting || isLoading}
             >
-              {isLoading ? "Signing in..." : "Sign in"}
+              {isSubmitting ? "Signing in..." : "Sign in"}
             </Button>
           </form>
 

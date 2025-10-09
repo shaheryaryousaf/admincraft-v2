@@ -6,13 +6,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sidebar } from "@/components/sidebar";
 import { Header } from "@/components/header";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Key, Eye, EyeOff, Lock, CheckCircle, XCircle } from "lucide-react";
 import toast from "react-hot-toast";
 import { useState } from "react";
+import { useAuth, withAuth } from "@/lib/auth";
+import { apiService } from "@/lib/api";
+import { handleApiError } from "@/lib/error-handler";
 
-export default function ChangePasswordPage() {
-  const router = useRouter();
+function ChangePasswordPage() {
+  const { logout } = useAuth();
   const [showPasswords, setShowPasswords] = useState({
     current: false,
     new: false,
@@ -33,9 +35,11 @@ export default function ChangePasswordPage() {
     hasSpecialChar: false,
   });
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleLogout = () => {
+    logout();
     toast.success("Logged out successfully");
-    router.push("/login");
   };
 
   const validatePassword = (password: string) => {
@@ -63,7 +67,7 @@ export default function ChangePasswordPage() {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     // Validation checks
     if (!passwordData.currentPassword) {
       toast.error("Please enter your current password");
@@ -90,25 +94,42 @@ export default function ChangePasswordPage() {
       return;
     }
 
-    // Simulate password change
-    toast.success("Password changed successfully!");
-    
-    // Reset form
-    setPasswordData({
-      currentPassword: "",
-      newPassword: "",
-      confirmPassword: "",
-    });
-    
-    setPasswordRequirements({
-      minLength: false,
-      hasUppercase: false,
-      hasLowercase: false,
-      hasNumber: false,
-      hasSpecialChar: false,
-    });
+    setIsSubmitting(true);
 
-    console.log("Password changed for user");
+    try {
+      // Call the update password API
+      await apiService.updatePassword({
+        current_password: passwordData.currentPassword,
+        new_password: passwordData.newPassword,
+        confirm_new_password: passwordData.confirmPassword,
+      });
+
+      // Success
+      toast.success("Password changed successfully!");
+      
+      // Reset form
+      setPasswordData({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+      
+      setPasswordRequirements({
+        minLength: false,
+        hasUppercase: false,
+        hasLowercase: false,
+        hasNumber: false,
+        hasSpecialChar: false,
+      });
+
+    } catch (error) {
+      // Handle API errors
+      const errorMessage = handleApiError(error);
+      toast.error(errorMessage);
+      console.error("Password update error:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const RequirementCheck = ({ met, text }: { met: boolean; text: string }) => (
@@ -333,9 +354,10 @@ export default function ChangePasswordPage() {
                     <Button
                       type="submit"
                       className="flex items-center gap-2"
+                      disabled={isSubmitting}
                     >
                       <Lock className="h-4 w-4" />
-                      Change Password
+                      {isSubmitting ? "Changing Password..." : "Change Password"}
                     </Button>
                   </div>
                 </form>
@@ -347,3 +369,6 @@ export default function ChangePasswordPage() {
     </div>
   );
 }
+
+// Export the component wrapped with authentication
+export default withAuth(ChangePasswordPage);

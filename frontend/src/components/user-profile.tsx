@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { User, Key, LogOut } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 import toast from "react-hot-toast";
 
 interface UserProfileProps {
@@ -19,12 +20,12 @@ interface UserProfileProps {
 
 export function UserProfile({ onLogout }: UserProfileProps) {
   const router = useRouter();
+  const { user } = useAuth();
 
-  // Mock user data - in a real app, this would come from context/state
-  const user = {
-    name: "John Doe",
-    email: "john.doe@example.com",
-    avatar: "", // No avatar image for now
+  // Use real user data from auth context, fallback to default if not available
+  const userData = user || {
+    name: "User",
+    email: "user@example.com",
   };
 
   const handleProfileClick = () => {
@@ -38,6 +39,7 @@ export function UserProfile({ onLogout }: UserProfileProps) {
   };
 
   const handleLogoutClick = () => {
+    toast.success("Logged out successfully");
     onLogout();
   };
 
@@ -55,14 +57,14 @@ export function UserProfile({ onLogout }: UserProfileProps) {
       <DropdownMenuTrigger asChild>
         <button className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={user.avatar} alt={user.name} />
+            <AvatarImage src="" alt={userData.name} />
             <AvatarFallback className="bg-primary text-primary-foreground text-sm font-medium">
-              {getInitials(user.name)}
+              {getInitials(userData.name)}
             </AvatarFallback>
           </Avatar>
           <div className="hidden md:block text-left">
             <p className="text-sm font-medium text-gray-900 dark:text-white">
-              {user.name}
+              {userData.name}
             </p>
           </div>
         </button>
@@ -70,9 +72,9 @@ export function UserProfile({ onLogout }: UserProfileProps) {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.name}</p>
+            <p className="text-sm font-medium leading-none">{userData.name}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {user.email}
+              {userData.email}
             </p>
           </div>
         </DropdownMenuLabel>
