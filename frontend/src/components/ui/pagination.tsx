@@ -8,6 +8,7 @@ import {
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
 
+// Pagination navigation component with centered layout
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
@@ -20,6 +21,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   )
 }
 
+// Pagination content container with flex layout
 function PaginationContent({
   className,
   ...props
@@ -33,6 +35,7 @@ function PaginationContent({
   )
 }
 
+// Pagination item wrapper for individual page elements
 function PaginationItem({ ...props }: React.ComponentProps<"li">) {
   return <li data-slot="pagination-item" {...props} />
 }
@@ -42,6 +45,7 @@ type PaginationLinkProps = {
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
   React.ComponentProps<"a">
 
+// Pagination link component with active state styling
 function PaginationLink({
   className,
   isActive,
@@ -65,6 +69,7 @@ function PaginationLink({
   )
 }
 
+// Pagination previous button with chevron icon
 function PaginationPrevious({
   className,
   ...props
@@ -82,6 +87,7 @@ function PaginationPrevious({
   )
 }
 
+// Pagination next button with chevron icon
 function PaginationNext({
   className,
   ...props
@@ -99,6 +105,7 @@ function PaginationNext({
   )
 }
 
+// Pagination ellipsis component for showing more pages
 function PaginationEllipsis({
   className,
   ...props

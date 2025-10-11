@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   description: "A complete, production-ready admin dashboard built with Next.js 15, TypeScript, and Tailwind CSS",
 };
 
+// Root layout component with authentication provider and toast notifications
 export default function RootLayout({
   children,
 }: Readonly<{

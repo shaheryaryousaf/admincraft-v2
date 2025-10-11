@@ -45,19 +45,35 @@ const navigationItems = [
   },
 ];
 
+// ============================
+// Sidebar Component
+// Collapsible navigation sidebar with mobile support and logout functionality
+// ============================
 export function Sidebar({ onLogout }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const pathname = usePathname();
 
+  // ============================
+  // Toggle Sidebar
+  // Switch between collapsed and expanded sidebar states
+  // ============================
   const toggleSidebar = () => {
     setIsCollapsed(!isCollapsed);
   };
 
+  // ============================
+  // Toggle Mobile Sidebar
+  // Show/hide sidebar on mobile devices with overlay
+  // ============================
   const toggleMobileSidebar = () => {
     setIsMobileOpen(!isMobileOpen);
   };
 
+  // ============================
+  // Handle Logout
+  // Process user logout with success notification
+  // ============================
   const handleLogout = () => {
     toast.success("Logged out successfully");
     onLogout();

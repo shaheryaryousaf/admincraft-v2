@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 import { apiService } from "@/lib/api";
 import Link from "next/link";
 
+// Reset password page component with token validation and password requirements
 export default function ResetPasswordPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -36,6 +37,7 @@ export default function ResetPasswordPage() {
     }
   }, [searchParams]);
 
+  // Validate password against security requirements
   const validatePassword = (password: string): string[] => {
     const errors: string[] = [];
     
@@ -81,6 +83,7 @@ export default function ResetPasswordPage() {
     return errors;
   };
 
+  // Handle password reset form submission with validation
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -124,6 +127,7 @@ export default function ResetPasswordPage() {
     }
   };
 
+  // Toggle password visibility for specific field
   const togglePasswordVisibility = (field: 'new' | 'confirm') => {
     setShowPasswords(prev => ({
       ...prev,
@@ -131,6 +135,7 @@ export default function ResetPasswordPage() {
     }));
   };
 
+  // Navigate back to login page
   const handleBackToLogin = () => {
     router.push('/login');
   };

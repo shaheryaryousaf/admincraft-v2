@@ -25,6 +25,7 @@ const badgeVariants = cva(
   }
 )
 
+// Badge component for displaying status indicators and labels
 function Badge({
   className,
   variant,

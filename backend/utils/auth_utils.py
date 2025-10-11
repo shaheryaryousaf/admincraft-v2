@@ -71,7 +71,7 @@ def verify_password(password: str, hashed_password: str) -> bool:
 # ===============================
 SECRET_KEY = os.getenv("JWT_SECRET_KEY", "your-secret-key-change-in-production")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+ACCESS_TOKEN_EXPIRE_MINUTES = 10080  # 7 days (7 * 24 * 60 = 10080 minutes)
 
 # ===============================
 # JWT Token Creation Function

@@ -11,12 +11,14 @@ import toast from "react-hot-toast";
 import { apiService } from "@/lib/api";
 import Link from "next/link";
 
+// Forgot password page component with email submission and success state
 export default function ForgotPasswordPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
 
+  // Handle forgot password form submission and email sending
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -42,6 +44,7 @@ export default function ForgotPasswordPage() {
     }
   };
 
+  // Navigate back to login page
   const handleBackToLogin = () => {
     router.push('/login');
   };

@@ -11,6 +11,7 @@ import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { apiService } from "@/lib/api";
 
+// Registration page component with password validation and form handling
 export default function RegisterPage() {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
@@ -21,6 +22,7 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  // Handle registration form submission with validation and API call
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -73,10 +75,12 @@ export default function RegisterPage() {
     }
   };
 
+  // Toggle password visibility for main password field
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
 
+  // Toggle password visibility for confirm password field
   const toggleConfirmPasswordVisibility = () => {
     setShowConfirmPassword(!showConfirmPassword);
   };

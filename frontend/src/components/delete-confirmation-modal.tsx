@@ -20,6 +20,10 @@ interface DeleteConfirmationModalProps {
   loading?: boolean;
 }
 
+// ============================
+// Delete Confirmation Modal
+// Reusable confirmation dialog for delete operations with loading state
+// ============================
 export function DeleteConfirmationModal({
   isOpen,
   onClose,

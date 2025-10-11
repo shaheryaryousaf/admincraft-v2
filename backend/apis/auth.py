@@ -1,13 +1,23 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
-from models.models import Account, Profile
+from models.models import Account, Profile, EmailVerification, PasswordReset
 from schemas.schemas import AccountRegister, AccountResponse, AccountLogin, LoginResponse, PasswordUpdate, ProfileResponse, ProfileUpdate, RegistrationResponse, EmailVerificationResponse, PasswordResetRequest, PasswordResetConfirmation, PasswordResetResponse
 from pydantic import BaseModel
 from utils.auth_utils import get_db, hash_password, verify_password, create_access_token, get_current_account_dependency
 from utils.password_utils import get_password_requirements
+from utils.email_utils import (
+    generate_verification_token, 
+    get_token_expiration, 
+    send_verification_email, 
+    send_password_reset_email,
+    is_verification_token_valid, 
+    complete_email_verification,
+    is_password_reset_token_valid, 
+    complete_password_reset
+)
 
 # ===============================
 # Authentication API Router
@@ -38,7 +48,6 @@ async def register_account(account_data: AccountRegister, db: Session = Depends(
         )
     
     # Check if email verification already exists
-    from models.models import EmailVerification
     existing_verification = db.query(EmailVerification).filter(
         EmailVerification.email == account_data.email,
         EmailVerification.verified == False
@@ -85,8 +94,6 @@ async def register_account(account_data: AccountRegister, db: Session = Depends(
     
     # Generate verification token and send email
     try:
-        from utils.email_utils import generate_verification_token, get_token_expiration, send_verification_email
-        
         verification_token = generate_verification_token()
         expires_at = get_token_expiration(24)  # 24 hours
         
@@ -149,7 +156,6 @@ async def login_account(login_data: AccountLogin, db: Session = Depends(get_db))
         )
     
     # Check email verification
-    from models.models import EmailVerification
     email_verified = db.query(EmailVerification).filter(
         EmailVerification.email == login_data.email,
         EmailVerification.verified == True
@@ -162,7 +168,6 @@ async def login_account(login_data: AccountLogin, db: Session = Depends(get_db))
         )
     
     # Update last login
-    from datetime import timezone
     account.last_login = datetime.now(timezone.utc)
     db.commit()
     
@@ -200,8 +205,6 @@ async def get_password_requirements_endpoint():
 async def verify_email(token: str, db: Session = Depends(get_db)):
     """Verify email address using verification token"""
     
-    from utils.email_utils import is_verification_token_valid, complete_email_verification
-    
     # Check if token is valid
     is_valid, email, error_message = is_verification_token_valid(token, db)
     
@@ -238,9 +241,6 @@ async def verify_email(token: str, db: Session = Depends(get_db)):
 @router.post("/resend-verification")
 async def resend_verification_email(email: str, db: Session = Depends(get_db)):
     """Resend verification email for unverified account"""
-    
-    from models.models import EmailVerification
-    from utils.email_utils import generate_verification_token, get_token_expiration, send_verification_email
     
     # Check if account exists
     account = db.query(Account).filter(Account.email == email).first()
@@ -322,7 +322,6 @@ async def forgot_password(reset_data: PasswordResetRequest, db: Session = Depend
         )
     
     # Check if email is verified
-    from models.models import EmailVerification
     email_verified = db.query(EmailVerification).filter(
         EmailVerification.email == reset_data.email,
         EmailVerification.verified == True
@@ -336,7 +335,6 @@ async def forgot_password(reset_data: PasswordResetRequest, db: Session = Depend
         )
     
     # Delete old reset requests for this email
-    from models.models import PasswordReset
     old_resets = db.query(PasswordReset).filter(
         PasswordReset.email == reset_data.email,
         PasswordReset.used == False
@@ -348,8 +346,6 @@ async def forgot_password(reset_data: PasswordResetRequest, db: Session = Depend
     
     # Generate reset token and send email
     try:
-        from utils.email_utils import generate_verification_token, get_token_expiration, send_password_reset_email
-        
         reset_token = generate_verification_token()
         expires_at = get_token_expiration(1)  # 1 hour expiration
         
@@ -388,8 +384,6 @@ async def forgot_password(reset_data: PasswordResetRequest, db: Session = Depend
 @router.post("/reset-password", response_model=PasswordResetResponse)
 async def reset_password(reset_data: PasswordResetConfirmation, db: Session = Depends(get_db)):
     """Reset password using reset token"""
-    
-    from utils.email_utils import is_password_reset_token_valid, complete_password_reset
     
     # Check if token is valid
     is_valid, email, error_message = is_password_reset_token_valid(reset_data.token, db)
@@ -488,7 +482,6 @@ async def update_profile(
             profile.country = profile_data.country
         
         # Update the updated_at timestamp
-        from datetime import timezone
         profile.updated_at = datetime.now(timezone.utc)
         
         db.commit()

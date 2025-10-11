@@ -2,6 +2,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+// Textarea component with auto-sizing and validation styling
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea

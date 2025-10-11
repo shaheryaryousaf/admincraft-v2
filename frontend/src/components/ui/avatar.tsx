@@ -5,6 +5,7 @@ import * as AvatarPrimitive from "@radix-ui/react-avatar"
 
 import { cn } from "@/lib/utils"
 
+// Avatar container component with rounded styling
 function Avatar({
   className,
   ...props
@@ -21,6 +22,7 @@ function Avatar({
   )
 }
 
+// Avatar image component that displays user profile pictures
 function AvatarImage({
   className,
   ...props
@@ -34,6 +36,7 @@ function AvatarImage({
   )
 }
 
+// Avatar fallback component shown when image fails to load
 function AvatarFallback({
   className,
   ...props

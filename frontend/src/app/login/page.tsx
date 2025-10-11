@@ -12,6 +12,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "@/lib/auth";
 import { handleApiError } from "@/lib/error-handler";
 
+// Login page component with form validation and authentication
 export default function LoginPage() {
   const router = useRouter();
   const { login, isLoading } = useAuth();
@@ -20,6 +21,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Handle login form submission with error handling and redirect
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -46,6 +48,7 @@ export default function LoginPage() {
     }
   };
 
+  // Toggle password visibility for better UX
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };

@@ -18,6 +18,10 @@ interface UserProfileProps {
   onLogout: () => void;
 }
 
+// ============================
+// User Profile Component
+// User profile dropdown with avatar, navigation options, and logout
+// ============================
 export function UserProfile({ onLogout }: UserProfileProps) {
   const router = useRouter();
   const { user } = useAuth();
@@ -28,22 +32,37 @@ export function UserProfile({ onLogout }: UserProfileProps) {
     email: "user@example.com",
   };
 
+  // ============================
+  // Handle Profile Click
+  // Navigate to user profile page with success notification
+  // ============================
   const handleProfileClick = () => {
     router.push("/dashboard/profile");
     toast.success("Redirecting to profile...");
   };
 
+  // ============================
+  // Handle Change Password Click
+  // Navigate to password change page with success notification
+  // ============================
   const handleChangePasswordClick = () => {
     router.push("/dashboard/change-password");
     toast.success("Redirecting to change password...");
   };
 
+  // ============================
+  // Handle Logout Click
+  // Process user logout with success notification
+  // ============================
   const handleLogoutClick = () => {
     toast.success("Logged out successfully");
     onLogout();
   };
 
-  // Get initials from name
+  // ============================
+  // Get User Initials
+  // Extract and format user initials from full name for avatar display
+  // ============================
   const getInitials = (name: string) => {
     return name
       .split(" ")

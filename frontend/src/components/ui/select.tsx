@@ -6,24 +6,28 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+// Select root component for dropdown selection
 function Select({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />
 }
 
+// Select group component for organizing options
 function SelectGroup({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return <SelectPrimitive.Group data-slot="select-group" {...props} />
 }
 
+// Select value component for displaying selected option
 function SelectValue({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />
 }
 
+// Select trigger component with chevron icon and sizing
 function SelectTrigger({
   className,
   size = "default",
@@ -50,6 +54,7 @@ function SelectTrigger({
   )
 }
 
+// Select content component with scrollable options
 function SelectContent({
   className,
   children,
@@ -85,6 +90,7 @@ function SelectContent({
   )
 }
 
+// Select label component for option group headers
 function SelectLabel({
   className,
   ...props
@@ -98,6 +104,7 @@ function SelectLabel({
   )
 }
 
+// Select item component with check indicator
 function SelectItem({
   className,
   children,
@@ -122,6 +129,7 @@ function SelectItem({
   )
 }
 
+// Select separator component for visual division
 function SelectSeparator({
   className,
   ...props
@@ -135,6 +143,7 @@ function SelectSeparator({
   )
 }
 
+// Select scroll up button for long option lists
 function SelectScrollUpButton({
   className,
   ...props
@@ -153,6 +162,7 @@ function SelectScrollUpButton({
   )
 }
 
+// Select scroll down button for long option lists
 function SelectScrollDownButton({
   className,
   ...props

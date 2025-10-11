@@ -7,6 +7,10 @@ interface HeaderProps {
   onLogout: () => void;
 }
 
+// ============================
+// Header Component
+// Main application header with title and user profile dropdown
+// ============================
 export function Header({ title, onLogout }: HeaderProps) {
   return (
     <header className="bg-white dark:bg-gray-800 shadow-sm border-b">
@@ -24,6 +28,10 @@ export function Header({ title, onLogout }: HeaderProps) {
   );
 }
 
+// ============================
+// Page Header Component
+// Reusable page header with title and optional description
+// ============================
 export function PageHeader({ title, description }: { title: string; description?: string }) {
   return (
     <div className="mb-8">
