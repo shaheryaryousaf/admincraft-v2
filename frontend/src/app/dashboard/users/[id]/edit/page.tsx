@@ -16,9 +16,10 @@ import { Sidebar } from "@/components/sidebar";
 import { Header } from "@/components/header";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Upload } from "lucide-react";
-import { getUserById } from "@/data/dummy-data";
 import toast from "react-hot-toast";
 import { useState, useEffect, use } from "react";
+import { apiService } from "@/lib/api";
+import Image from "next/image";
 
 interface UserEditPageProps {
   params: Promise<{
@@ -30,20 +31,22 @@ export default function UserEditPage({ params }: UserEditPageProps) {
   const router = useRouter();
   const [isDragOver, setIsDragOver] = useState(false);
   const [userData, setUserData] = useState({
-    name: "",
+    full_name: "",
     email: "",
-    phone: "",
+    phone_number: "",
     gender: "",
     bio: "",
-    streetAddress: "",
+    street_address: "",
     city: "",
     state: "",
-    zipCode: "",
+    zip_code: "",
     country: "",
-    image: null as File | null,
-    status: "Active" as "Active" | "Inactive"
+    profile_picture: null as File | null,
+    existing_profile_picture: "" as string
   });
   const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Unwrap the params Promise
   const resolvedParams = use(params);
@@ -56,46 +59,79 @@ export default function UserEditPage({ params }: UserEditPageProps) {
   // Load user data on component mount
   useEffect(() => {
     const loadUserData = async () => {
-      const userId = parseInt(resolvedParams.id);
-      const user = getUserById(userId);
-      
-      if (user) {
+      try {
+        setLoading(true);
+        setError(null);
+        const user = await apiService.getUserById(resolvedParams.id);
+        
         // Pre-fill form with existing user data
         setUserData({
-          name: user.name || "",
+          full_name: user.full_name || "",
           email: user.email || "",
-          phone: user.phone || "",
+          phone_number: user.phone_number || "",
           gender: user.gender || "",
-          bio: "Software engineer with 5+ years of experience in web development. Passionate about creating user-friendly applications and solving complex problems with elegant solutions. Enjoys learning new technologies and contributing to open-source projects.",
-          streetAddress: "123 Main Street, Apt 4B",
-          city: "San Francisco",
-          state: "California", 
-          zipCode: "94102",
-          country: "United States",
-          image: null, // Image would need to be loaded from server
-          status: (user.status as "Active" | "Inactive") || "Active"
+          bio: user.bio || "",
+          street_address: user.street_address || "",
+          city: user.city || "",
+          state: user.state || "",
+          zip_code: user.zip_code || "",
+          country: user.country || "",
+          profile_picture: null,
+          existing_profile_picture: user.profile_picture || ""
         });
-      } else {
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load user data');
         toast.error("User not found");
         router.push("/dashboard/users");
         return;
+      } finally {
+        setLoading(false);
       }
-      
-      setLoading(false);
     };
 
     loadUserData();
   }, [resolvedParams.id, router]);
 
-  const handleUpdateUser = () => {
-    // Simulate updating user
-    toast.success(`User "${userData.name}" updated successfully!`);
-    router.push(`/dashboard/users/${resolvedParams.id}`);
+  const handleUpdateUser = async () => {
+    if (!userData.full_name || !userData.email) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
+    try {
+      setUpdating(true);
+      
+      // Create FormData for multipart form submission
+      const formData = new FormData();
+      formData.append('full_name', userData.full_name);
+      formData.append('email', userData.email);
+      formData.append('phone_number', userData.phone_number);
+      formData.append('gender', userData.gender);
+      formData.append('street_address', userData.street_address);
+      formData.append('city', userData.city);
+      formData.append('state', userData.state);
+      formData.append('zip_code', userData.zip_code);
+      formData.append('country', userData.country);
+      formData.append('bio', userData.bio);
+      
+      // Add profile picture if a new one is selected
+      if (userData.profile_picture) {
+        formData.append('profile_picture', userData.profile_picture);
+      }
+
+      await apiService.updateUser(resolvedParams.id, formData);
+      toast.success(`User "${userData.full_name}" updated successfully!`);
+      router.push(`/dashboard/users/${resolvedParams.id}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to update user');
+    } finally {
+      setUpdating(false);
+    }
   };
 
   const handleImageUpload = (file: File) => {
     if (file && file.type.startsWith("image/")) {
-      setUserData(prev => ({ ...prev, image: file }));
+      setUserData(prev => ({ ...prev, profile_picture: file }));
       toast.success("Image uploaded successfully!");
     } else {
       toast.error("Please upload a valid image file.");
@@ -138,6 +174,29 @@ export default function UserEditPage({ params }: UserEditPageProps) {
             <div className="animate-pulse">
               <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-4"></div>
               <div className="h-64 bg-gray-200 dark:bg-gray-700 rounded"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <Sidebar onLogout={handleLogout} />
+        <main className="md:ml-64 transition-all duration-300 ease-in-out">
+          <Header title="Edit User" onLogout={handleLogout} />
+          <div className="p-6">
+            <div className="text-center py-8">
+              <p className="text-red-600 dark:text-red-400">{error}</p>
+              <Button 
+                variant="outline" 
+                onClick={() => router.push("/dashboard/users")} 
+                className="mt-4"
+              >
+                Back to Users
+              </Button>
             </div>
           </div>
         </main>
@@ -197,8 +256,8 @@ export default function UserEditPage({ params }: UserEditPageProps) {
                     <Input
                       id="edit-name"
                       placeholder="Enter full name"
-                      value={userData.name}
-                      onChange={(e) => setUserData(prev => ({ ...prev, name: e.target.value }))}
+                      value={userData.full_name}
+                      onChange={(e) => setUserData(prev => ({ ...prev, full_name: e.target.value }))}
                     />
                   </div>
                   
@@ -218,8 +277,8 @@ export default function UserEditPage({ params }: UserEditPageProps) {
                     <Input
                       id="edit-phone"
                       placeholder="Enter phone number"
-                      value={userData.phone}
-                      onChange={(e) => setUserData(prev => ({ ...prev, phone: e.target.value }))}
+                      value={userData.phone_number}
+                      onChange={(e) => setUserData(prev => ({ ...prev, phone_number: e.target.value }))}
                     />
                   </div>
                   
@@ -230,8 +289,8 @@ export default function UserEditPage({ params }: UserEditPageProps) {
                         <SelectValue placeholder="Select gender" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Male">Male</SelectItem>
-                        <SelectItem value="Female">Female</SelectItem>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -250,31 +309,42 @@ export default function UserEditPage({ params }: UserEditPageProps) {
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
                   >
-                    {userData.image ? (
+                    {userData.profile_picture ? (
                       <div className="space-y-2">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={URL.createObjectURL(userData.image)}
+                        <Image
+                          src={URL.createObjectURL(userData.profile_picture)}
                           alt="Preview"
+                          width={80}
+                          height={80}
                           className="w-20 h-20 rounded-full mx-auto object-cover"
                         />
                         <p className="text-sm text-gray-600 dark:text-gray-400">
-                          {userData.image.name}
+                          {userData.profile_picture.name}
                         </p>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setUserData(prev => ({ ...prev, image: null }))}
+                          onClick={() => setUserData(prev => ({ ...prev, profile_picture: null }))}
                         >
                           Remove Image
                         </Button>
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        {/* Dummy Profile Image */}
-                        <div className="w-20 h-20 rounded-full mx-auto bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white font-semibold text-xl">
-                          {userData.name ? userData.name.charAt(0).toUpperCase() : 'U'}
-                        </div>
+                        {/* Current Profile Image or Initials */}
+                        {userData.existing_profile_picture ? (
+                          <Image
+                            src={`http://localhost:8000${userData.existing_profile_picture}`}
+                            alt="Current profile"
+                            width={80}
+                            height={80}
+                            className="w-20 h-20 rounded-full mx-auto object-cover"
+                          />
+                        ) : (
+                          <div className="w-20 h-20 rounded-full mx-auto bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white font-semibold text-xl">
+                            {userData.full_name ? userData.full_name.charAt(0).toUpperCase() : 'U'}
+                          </div>
+                        )}
                         <p className="text-sm text-gray-600 dark:text-gray-400">
                           Current profile image
                         </p>
@@ -310,8 +380,8 @@ export default function UserEditPage({ params }: UserEditPageProps) {
                       <Input
                         id="edit-street"
                         placeholder="Enter street address"
-                        value={userData.streetAddress}
-                        onChange={(e) => setUserData(prev => ({ ...prev, streetAddress: e.target.value }))}
+                        value={userData.street_address}
+                        onChange={(e) => setUserData(prev => ({ ...prev, street_address: e.target.value }))}
                       />
                     </div>
                     
@@ -340,8 +410,8 @@ export default function UserEditPage({ params }: UserEditPageProps) {
                       <Input
                         id="edit-zip"
                         placeholder="Enter zip code"
-                        value={userData.zipCode}
-                        onChange={(e) => setUserData(prev => ({ ...prev, zipCode: e.target.value }))}
+                        value={userData.zip_code}
+                        onChange={(e) => setUserData(prev => ({ ...prev, zip_code: e.target.value }))}
                       />
                     </div>
                     
@@ -395,9 +465,9 @@ export default function UserEditPage({ params }: UserEditPageProps) {
                   </Button>
                   <Button
                     onClick={handleUpdateUser}
-                    disabled={!userData.name || !userData.email}
+                    disabled={!userData.full_name || !userData.email || updating}
                   >
-                    Update User
+                    {updating ? "Updating..." : "Update User"}
                   </Button>
                 </div>
               </CardContent>

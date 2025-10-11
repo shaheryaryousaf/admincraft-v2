@@ -9,11 +9,13 @@ import { Header } from "@/components/header";
 import { ArrowLeft, Key, Eye, EyeOff, Lock, CheckCircle, XCircle } from "lucide-react";
 import toast from "react-hot-toast";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth, withAuth } from "@/lib/auth";
 import { apiService } from "@/lib/api";
 import { handleApiError } from "@/lib/error-handler";
 
 function ChangePasswordPage() {
+  const router = useRouter();
   const { logout } = useAuth();
   const [showPasswords, setShowPasswords] = useState({
     current: false,
@@ -179,7 +181,7 @@ function ChangePasswordPage() {
                   <Lock className="h-5 w-5" />
                   Update Password
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="mb-2 mt-2">
                   Choose a strong password to protect your account
                 </CardDescription>
               </CardHeader>

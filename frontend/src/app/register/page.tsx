@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
+import { apiService } from "@/lib/api";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,28 +39,35 @@ export default function RegisterPage() {
     setIsLoading(true);
     
     try {
-      // Simulate registration process
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const registrationData = {
+        full_name: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        password: password,
+        confirm_password: confirmPassword
+      };
+
+      const response = await apiService.register(registrationData);
       
-      // Simulate different outcomes for demo purposes
-      const isSuccess = Math.random() > 0.2; // 80% success rate for demo
-      
-      if (isSuccess) {
-        toast.success("Registration successful! Welcome to our platform.");
-        console.log("Registration successful:", { fullName, email });
+      if (response && typeof response === 'object' && 'success' in response && response.success) {
+        toast.success("Registration successful! Please check your email to verify your account.");
         
         // Reset form on success
         setFullName("");
         setEmail("");
         setPassword("");
         setConfirmPassword("");
+        
+        // Redirect to login page
+        router.push("/login");
       } else {
-        toast.error("Registration failed. Email might already be in use.");
-        console.log("Registration failed:", { email });
+        toast.error("Registration failed. Please try again.");
       }
-    } catch (error) {
-      toast.error("An error occurred. Please try again later.");
+    } catch (error: unknown) {
       console.error("Registration error:", error);
+      
+      // Handle specific error messages from the API
+      const errorMessage = error instanceof Error ? error.message : "An error occurred during registration. Please try again.";
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -76,7 +86,7 @@ export default function RegisterPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center">Create Account</CardTitle>
-          <CardDescription className="text-center">
+          <CardDescription className="text-center mb-2">
             Enter your information to create a new account
           </CardDescription>
         </CardHeader>
@@ -134,6 +144,18 @@ export default function RegisterPage() {
                     <Eye className="h-4 w-4 text-gray-500" />
                   )}
                 </Button>
+              </div>
+              <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                <p className="text-xs text-blue-800 dark:text-blue-200 font-medium mb-1">
+                  Password Requirements:
+                </p>
+                <ul className="text-xs text-blue-700 dark:text-blue-300 space-y-1">
+                  <li>• At least 8 characters long</li>
+                  <li>• Contains uppercase and lowercase letters</li>
+                  <li>• Contains at least one number</li>
+                  <li>• Contains at least one special character</li>
+                  <li>• No more than 2 consecutive identical characters</li>
+                </ul>
               </div>
             </div>
 

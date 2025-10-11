@@ -6,7 +6,7 @@ from typing import Optional
 from models.models import Account, Profile
 from schemas.schemas import AccountRegister, AccountResponse, AccountLogin, LoginResponse, PasswordUpdate, ProfileResponse, ProfileUpdate, RegistrationResponse, EmailVerificationResponse, PasswordResetRequest, PasswordResetConfirmation, PasswordResetResponse
 from pydantic import BaseModel
-from utils.auth_utils import get_db, hash_password, verify_password, create_access_token, get_current_account_id
+from utils.auth_utils import get_db, hash_password, verify_password, create_access_token, get_current_account_dependency
 from utils.password_utils import get_password_requirements
 
 # ===============================
@@ -18,33 +18,6 @@ router = APIRouter(prefix="/api", tags=["Authentication"])
 
 # Security scheme
 security = HTTPBearer()
-
-# ===============================
-# Authentication Dependency Function
-# Validates JWT token and returns authenticated account
-# Used by protected endpoints to ensure user authentication
-# ===============================
-def get_current_account(credentials: HTTPAuthorizationCredentials = Depends(security), db: Session = Depends(get_db)):
-    """Get current authenticated account from JWT token"""
-    token = credentials.credentials
-    account_id = get_current_account_id(token)
-    
-    if not account_id:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authentication token",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    
-    account = db.query(Account).filter(Account.id == account_id).first()
-    if not account:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Account not found",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    
-    return account
 
 # ===============================
 # User Registration Endpoint
@@ -129,7 +102,7 @@ async def register_account(account_data: AccountRegister, db: Session = Depends(
         db.commit()
         
         # Send verification email
-        email_sent = send_verification_email(account_data.email, verification_token)
+        email_sent = send_verification_email(account_data.email, verification_token, "http://localhost:3000")
         
         return RegistrationResponse(
             success=True,
@@ -314,7 +287,7 @@ async def resend_verification_email(email: str, db: Session = Depends(get_db)):
     db.commit()
     
     # Send verification email
-    email_sent = send_verification_email(email, verification_token)
+    email_sent = send_verification_email(email, verification_token, "http://localhost:3000")
     
     if email_sent:
         return {
@@ -392,7 +365,7 @@ async def forgot_password(reset_data: PasswordResetRequest, db: Session = Depend
         db.commit()
         
         # Send reset email
-        email_sent = send_password_reset_email(reset_data.email, reset_token)
+        email_sent = send_password_reset_email(reset_data.email, reset_token, "http://localhost:3000")
         
         return PasswordResetResponse(
             success=True,
@@ -451,7 +424,7 @@ async def reset_password(reset_data: PasswordResetConfirmation, db: Session = De
 # ===============================
 @router.get("/profile", response_model=ProfileResponse)
 async def get_profile(
-    current_account: Account = Depends(get_current_account),
+    current_account: Account = Depends(get_current_account_dependency),
     db: Session = Depends(get_db)
 ):
     """Get account profile - requires authentication"""
@@ -474,7 +447,7 @@ async def get_profile(
 @router.put("/profile", response_model=ProfileResponse)
 async def update_profile(
     profile_data: ProfileUpdate,
-    current_account: Account = Depends(get_current_account),
+    current_account: Account = Depends(get_current_account_dependency),
     db: Session = Depends(get_db)
 ):
     """Update account profile - requires authentication"""
@@ -539,7 +512,7 @@ async def update_profile(
 @router.put("/update-password")
 async def update_password(
     password_data: PasswordUpdate,
-    current_account: Account = Depends(get_current_account),
+    current_account: Account = Depends(get_current_account_dependency),
     db: Session = Depends(get_db)
 ):
     """Update account password - requires authentication"""

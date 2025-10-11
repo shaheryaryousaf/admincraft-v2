@@ -18,22 +18,25 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Upload } from "lucide-react";
 import toast from "react-hot-toast";
 import { useState } from "react";
+import { apiService } from "@/lib/api";
+import Image from "next/image";
 
 export default function AddUserPage() {
   const router = useRouter();
   const [isDragOver, setIsDragOver] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [newUser, setNewUser] = useState({
-    name: "",
+    full_name: "",
     email: "",
-    phone: "",
+    phone_number: "",
     gender: "",
     bio: "",
-    streetAddress: "",
+    street_address: "",
     city: "",
     state: "",
-    zipCode: "",
+    zip_code: "",
     country: "",
-    image: null as File | null
+    profile_picture: null as File | null
   });
 
   const handleLogout = () => {
@@ -41,15 +44,46 @@ export default function AddUserPage() {
     router.push("/login");
   };
 
-  const handleAddUser = () => {
-    // Simulate adding user
-    toast.success(`User "${newUser.name}" added successfully!`);
-    router.push("/dashboard/users");
+  const handleAddUser = async () => {
+    if (!newUser.full_name || !newUser.email) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      
+      // Create FormData for multipart form submission
+      const formData = new FormData();
+      formData.append('full_name', newUser.full_name);
+      formData.append('email', newUser.email);
+      formData.append('phone_number', newUser.phone_number);
+      formData.append('gender', newUser.gender);
+      formData.append('street_address', newUser.street_address);
+      formData.append('city', newUser.city);
+      formData.append('state', newUser.state);
+      formData.append('zip_code', newUser.zip_code);
+      formData.append('country', newUser.country);
+      formData.append('bio', newUser.bio);
+      
+      // Add profile picture if available
+      if (newUser.profile_picture) {
+        formData.append('profile_picture', newUser.profile_picture);
+      }
+
+      await apiService.createUser(formData);
+      toast.success(`User "${newUser.full_name}" added successfully!`);
+      router.push("/dashboard/users");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to add user');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleImageUpload = (file: File) => {
     if (file && file.type.startsWith("image/")) {
-      setNewUser(prev => ({ ...prev, image: file }));
+      setNewUser(prev => ({ ...prev, profile_picture: file }));
       toast.success("Image uploaded successfully!");
     } else {
       toast.error("Please upload a valid image file.");
@@ -125,8 +159,8 @@ export default function AddUserPage() {
                     <Input
                       id="new-name"
                       placeholder="Enter full name"
-                      value={newUser.name}
-                      onChange={(e) => setNewUser(prev => ({ ...prev, name: e.target.value }))}
+                      value={newUser.full_name}
+                      onChange={(e) => setNewUser(prev => ({ ...prev, full_name: e.target.value }))}
                     />
                   </div>
                   
@@ -146,8 +180,8 @@ export default function AddUserPage() {
                     <Input
                       id="new-phone"
                       placeholder="Enter phone number"
-                      value={newUser.phone}
-                      onChange={(e) => setNewUser(prev => ({ ...prev, phone: e.target.value }))}
+                      value={newUser.phone_number}
+                      onChange={(e) => setNewUser(prev => ({ ...prev, phone_number: e.target.value }))}
                     />
                   </div>
                   
@@ -158,8 +192,8 @@ export default function AddUserPage() {
                         <SelectValue placeholder="Select gender" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Male">Male</SelectItem>
-                        <SelectItem value="Female">Female</SelectItem>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -178,21 +212,22 @@ export default function AddUserPage() {
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
                   >
-                    {newUser.image ? (
+                    {newUser.profile_picture ? (
                       <div className="space-y-2">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={URL.createObjectURL(newUser.image)}
+                        <Image
+                          src={URL.createObjectURL(newUser.profile_picture)}
                           alt="Preview"
+                          width={80}
+                          height={80}
                           className="w-20 h-20 rounded-full mx-auto object-cover"
                         />
                         <p className="text-sm text-gray-600 dark:text-gray-400">
-                          {newUser.image.name}
+                          {newUser.profile_picture.name}
                         </p>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setNewUser(prev => ({ ...prev, image: null }))}
+                          onClick={() => setNewUser(prev => ({ ...prev, profile_picture: null }))}
                         >
                           Remove Image
                         </Button>
@@ -231,8 +266,8 @@ export default function AddUserPage() {
                       <Input
                         id="new-street"
                         placeholder="Enter street address"
-                        value={newUser.streetAddress}
-                        onChange={(e) => setNewUser(prev => ({ ...prev, streetAddress: e.target.value }))}
+                        value={newUser.street_address}
+                        onChange={(e) => setNewUser(prev => ({ ...prev, street_address: e.target.value }))}
                       />
                     </div>
                     
@@ -261,8 +296,8 @@ export default function AddUserPage() {
                       <Input
                         id="new-zip"
                         placeholder="Enter zip code"
-                        value={newUser.zipCode}
-                        onChange={(e) => setNewUser(prev => ({ ...prev, zipCode: e.target.value }))}
+                        value={newUser.zip_code}
+                        onChange={(e) => setNewUser(prev => ({ ...prev, zip_code: e.target.value }))}
                       />
                     </div>
                     
@@ -290,6 +325,7 @@ export default function AddUserPage() {
                   />
                 </div>
 
+
                 {/* Form Actions */}
                 <div className="flex justify-end space-x-4 pt-6 border-t">
                   <Button
@@ -300,9 +336,9 @@ export default function AddUserPage() {
                   </Button>
                   <Button
                     onClick={handleAddUser}
-                    disabled={!newUser.name || !newUser.email}
+                    disabled={!newUser.full_name || !newUser.email || loading}
                   >
-                    Add User
+                    {loading ? "Adding User..." : "Add User"}
                   </Button>
                 </div>
               </CardContent>

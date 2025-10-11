@@ -53,10 +53,10 @@ def get_token_expiration(hours: int = 24) -> datetime:
 # Creates HTML email template for verification
 # Includes verification link and user-friendly design
 # ===============================
-def create_verification_email_template(email: str, verification_token: str, base_url: str = "http://localhost:8000") -> str:
+def create_verification_email_template(email: str, verification_token: str, base_url: str = "http://localhost:3000") -> str:
     """Create HTML email template for verification"""
     
-    verification_link = f"{base_url}/api/verify-email?token={verification_token}"
+    verification_link = f"{base_url}/verify-email?token={verification_token}"
     
     html_template = f"""
     <!DOCTYPE html>
@@ -162,7 +162,7 @@ def create_verification_email_template(email: str, verification_token: str, base
 # Sends verification emails using Gmail SMTP
 # Handles authentication and error management
 # ===============================
-def send_verification_email(email: str, verification_token: str, base_url: str = "http://localhost:8000") -> bool:
+def send_verification_email(email: str, verification_token: str, base_url: str = "http://localhost:3000") -> bool:
     """Send verification email to user"""
     
     if not EMAIL_ADDRESS or not EMAIL_PASSWORD:
@@ -261,10 +261,10 @@ def complete_email_verification(token: str, account_id: str = None, db=None) -> 
 # Creates HTML email template for password reset
 # Includes reset link and security warnings
 # ===============================
-def create_password_reset_email_template(email: str, reset_token: str, base_url: str = "http://localhost:8000") -> str:
+def create_password_reset_email_template(email: str, reset_token: str, base_url: str = "http://localhost:3000") -> str:
     """Create HTML email template for password reset"""
     
-    reset_link = f"{base_url}/api/reset-password?token={reset_token}"
+    reset_link = f"{base_url}/reset-password?token={reset_token}"
     
     html_template = f"""
     <!DOCTYPE html>
@@ -382,7 +382,7 @@ def create_password_reset_email_template(email: str, reset_token: str, base_url:
 # Sends password reset emails using Gmail SMTP
 # Handles authentication and error management
 # ===============================
-def send_password_reset_email(email: str, reset_token: str, base_url: str = "http://localhost:8000") -> bool:
+def send_password_reset_email(email: str, reset_token: str, base_url: str = "http://localhost:3000") -> bool:
     """Send password reset email to user"""
     
     if not EMAIL_ADDRESS or not EMAIL_PASSWORD:

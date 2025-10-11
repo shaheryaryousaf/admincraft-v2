@@ -55,7 +55,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center">Welcome back</CardTitle>
-          <CardDescription className="text-center">
+          <CardDescription className="text-center mb-2">
             Enter your email and password to sign in to your account
           </CardDescription>
         </CardHeader>
@@ -113,6 +113,12 @@ export default function LoginPage() {
           </form>
 
           <div className="mt-4 text-center text-sm">
+            <Link 
+              href="/forgot-password" 
+              className="text-primary hover:underline font-medium block mb-2"
+            >
+              Forgot your password?
+            </Link>
             <span className="text-gray-600 dark:text-gray-400">
               Don&apos;t have an account?{" "}
             </span>

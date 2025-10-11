@@ -6,6 +6,10 @@ from sqlalchemy.orm import sessionmaker, Session
 from db_connection import get_engine
 import os
 from dotenv import load_dotenv
+from fastapi import Depends, HTTPException, status as http_status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from models.models import Account
+import uuid
 
 # ===============================
 # Environment Variables Loader
@@ -13,6 +17,12 @@ from dotenv import load_dotenv
 # Ensures JWT secret key and other configs are available
 # ===============================
 load_dotenv()
+
+# ===============================
+# Security Scheme
+# HTTPBearer for JWT token authentication
+# ===============================
+security = HTTPBearer()
 
 # ===============================
 # Database Session Factory
@@ -109,15 +119,65 @@ def get_current_account_id(token: str) -> Optional[str]:
     return None
 
 # ===============================
-# Current Account Retrieval Function
-# Gets complete account object from JWT token
-# Queries database to return full account information
+# Reusable Authentication Utility
+# Centralized authentication logic for all API endpoints
+# Handles JWT token validation and account retrieval
 # ===============================
-def get_current_account(token: str, db: Session):
-    """Get current account from JWT token"""
-    from models.models import Account
+def get_current_account_dependency(credentials: HTTPAuthorizationCredentials = Depends(security), db: Session = Depends(get_db)):
+    """Reusable authentication dependency for all endpoints"""
+    token = credentials.credentials
     account_id = get_current_account_id(token)
-    if account_id:
-        return db.query(Account).filter(Account.id == account_id).first()
-    return None
+    
+    if not account_id:
+        raise HTTPException(
+            status_code=http_status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authentication token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    # Convert string account_id to UUID
+    try:
+        if isinstance(account_id, str):
+            account_uuid = uuid.UUID(account_id)
+        else:
+            account_uuid = account_id
+    except (ValueError, TypeError):
+        raise HTTPException(
+            status_code=http_status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid user ID format",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    account = db.query(Account).filter(Account.id == account_uuid).first()
+    if not account:
+        raise HTTPException(
+            status_code=http_status.HTTP_401_UNAUTHORIZED,
+            detail="Account not found",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    return account
+
+# ===============================
+# Simple User Validation Utility
+# Checks if user exists and belongs to current account
+# No UUID conversion - simple string comparison
+# ===============================
+def validate_user_access(user_id: str, current_account: Account, db: Session):
+    """Simple validation: check if user exists and belongs to current account"""
+    from models.models import User
+    
+    # Simple query - let database handle the ID format
+    user = db.query(User).filter(
+        User.id == user_id,
+        User.added_by == current_account.id
+    ).first()
+    
+    if not user:
+        raise HTTPException(
+            status_code=http_status.HTTP_404_NOT_FOUND,
+            detail="User not found or you don't have access to this user"
+        )
+    
+    return user
 
