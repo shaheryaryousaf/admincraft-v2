@@ -8,6 +8,23 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-green.svg)](https://fastapi.tiangolo.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)](https://www.typescriptlang.org/)
 
+## 💼 Contact the Developer
+
+**Need custom development or have questions about this project?**
+
+- **Email**: [shaheryaryousaf1996@gmail.com](mailto:shaheryaryousaf1996@gmail.com)
+- **LinkedIn**: [Contact on LinkedIn](https://www.linkedin.com/in/shaheryar-yousaf/)
+- **Upwork**: [Contact on Upwork](https://www.upwork.com/freelancers/shaheryaryousaf5)
+
+**Available for:**
+- Custom feature development
+- Bug fixes and improvements
+- Code reviews and optimization
+- Deployment assistance
+- Training and consultation
+
+---
+
 ## 📋 Table of Contents
 
 - [Features](#-features)
@@ -26,6 +43,7 @@
 - [Email Configuration](#-email-configuration)
 - [Deployment](#-deployment)
 - [Troubleshooting](#-troubleshooting)
+- [Additional Documentation](#-additional-documentation)
 - [Contributing](#-contributing)
 - [License](#-license)
 
@@ -198,6 +216,10 @@ admincraft/
 │   ├── package.json            # Node.js dependencies
 │   ├── tsconfig.json           # TypeScript configuration
 │   └── tailwind.config.js      # Tailwind CSS configuration
+├── docs/                       # Detailed documentation
+│   ├── EMAIL_SETUP_GUIDE.md    # Email configuration guide
+│   ├── FRONTEND_INTEGRATION.md  # Frontend development guide
+│   └── PASSWORD_RESET_GUIDE.md  # Password reset implementation guide
 ├── .gitignore                  # Git ignore rules
 └── README.md                   # Project documentation
 ```
@@ -996,6 +1018,14 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [SQLAlchemy](https://www.sqlalchemy.org/) - Python SQL toolkit and ORM
 - [PostgreSQL](https://www.postgresql.org/) - The world's most advanced open source relational database
 
+## 📚 Additional Documentation
+
+For detailed implementation guides and advanced configuration:
+
+- **[Email Setup Guide](docs/EMAIL_SETUP_GUIDE.md)** - Complete email configuration and troubleshooting
+- **[Frontend Integration Guide](docs/FRONTEND_INTEGRATION.md)** - Frontend development and API integration
+- **[Password Reset Guide](docs/PASSWORD_RESET_GUIDE.md)** - Password reset implementation and security
+
 ## 📞 Support
 
 If you have any questions or need help getting started:
@@ -1003,30 +1033,7 @@ If you have any questions or need help getting started:
 1. **Check the [Issues](https://github.com/yourusername/admincraft/issues) page**
 2. **Create a new issue** if your question isn't answered
 3. **Join our community discussions**
-4. **Read the documentation** in the `docs/` folder
-
-## 🎯 Roadmap
-
-### Upcoming Features
-
-- [ ] **Role-based access control** with granular permissions
-- [ ] **Dark/Light mode** theme switching
-- [ ] **Real-time notifications** with WebSocket support
-- [ ] **Advanced analytics** with charts and graphs
-- [ ] **Multi-language support** with i18n
-- [ ] **API rate limiting** and throttling
-- [ ] **Advanced file management** with cloud storage
-- [ ] **Audit logging** for security compliance
-- [ ] **Mobile app** with React Native
-- [ ] **Microservices architecture** with Docker
-
-### Performance Improvements
-
-- [ ] **Redis caching** for improved performance
-- [ ] **Database query optimization** with proper indexing
-- [ ] **CDN integration** for static assets
-- [ ] **Image optimization** with WebP support
-- [ ] **Lazy loading** for better user experience
+4. **Contact the developer** using the links at the top of this README
 
 ---
 
